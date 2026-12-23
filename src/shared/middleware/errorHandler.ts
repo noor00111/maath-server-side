@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { AppError } from "../errors/AppError.ts";
 
 type HttpError = Error & {
   statusCode?: number;
@@ -9,10 +10,11 @@ type HttpError = Error & {
 
 export function errorHandler(err: HttpError, _req: Request, res: Response, _next: NextFunction) {
   const status = err.statusCode ?? err.status ?? 500;
+  const expected = err instanceof AppError || status < 500;
 
-  if (status >= 500) console.error(err);
+  if (!expected) console.error(err);
 
-  let message = status >= 500 ? "Internal server error" : err.message;
+  let message = expected ? err.message : "Internal server error";
   if (err.type === "entity.parse.failed") message = "Invalid JSON body";
 
   res.status(status).json({

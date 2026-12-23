@@ -5,6 +5,12 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5000),
   CLIENT_URL: z.url().default("http://localhost:3000"),
   DATABASE_URL: z.string({ error: "DATABASE_URL is required" }).startsWith("postgres"),
+  JWT_SECRET: z.string({ error: "JWT_SECRET is required" }).min(32, "JWT_SECRET must be at least 32 characters"),
+  FIREBASE_PROJECT_ID: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || undefined),
 });
 
 export type Env = z.infer<typeof envSchema>;
