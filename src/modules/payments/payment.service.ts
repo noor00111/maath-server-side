@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { Payment } from "@prisma/client";
 import { prisma } from "../../db/index.ts";
+import { AppError } from "../../shared/errors/AppError.ts";
 import { fromDbDate } from "../../shared/utils/dhakaTime.ts";
 import { paginationMeta, toSkip } from "../../shared/utils/pagination.ts";
 import * as bookingService from "../bookings/booking.service.ts";
@@ -83,3 +84,12 @@ export async function listPayments({ page, limit, ...filters }: ListPaymentsQuer
   const { payments, total } = await paymentRepository.findMany({ ...filters, skip: toSkip(page, limit), take: limit });
   return { payments, meta: paginationMeta(page, limit, total) };
 }
+
+export async function getReceipt(player: PublicUser, bookingId: string) {
+  const booking = await bookingService.getMyBooking(player, bookingId);
+  const payment = await paymentRepository.findPaidForBooking(bookingId);
+  if (!booking || !payment) throw new AppError(404, "There's no payment for this booking yet");
+  return { booking, payment, player };
+}
+
+export type Receipt = Awaited<ReturnType<typeof getReceipt>>;

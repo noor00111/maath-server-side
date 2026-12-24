@@ -55,6 +55,7 @@ model User {
   turfs     Turf[]
   bookings  Booking[]
   payments  Payment[]
+  reviews   Review[]
 }
 
 model Turf {
@@ -80,6 +81,7 @@ model Turf {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   bookings     Booking[]
+  reviews      Review[]
 
   @@index([ownerId])
   @@index([area])
@@ -102,6 +104,7 @@ model Booking {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   payments      Payment[]
+  review        Review?
 
   @@index([turfId, bookingDate])
   @@index([playerId])
@@ -124,4 +127,21 @@ model Payment {
   updatedAt DateTime      @updatedAt
 
   @@index([bookingId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  turfId    String
+  turf      Turf     @relation(fields: [turfId], references: [id], onDelete: Cascade)
+  playerId  String
+  player    User     @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  bookingId String   @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([turfId, createdAt])
+  @@index([playerId])
 }

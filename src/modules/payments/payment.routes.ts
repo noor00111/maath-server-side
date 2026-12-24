@@ -9,7 +9,10 @@ const router = Router();
 const byTranId = validate(tranIdParams, "params");
 const fromGateway = validate(gatewayBody);
 
-router.post("/init/:bookingId", verifyToken, verifyPlayer, validate(bookingIdParams, "params"), paymentController.init);
+const byBookingId = validate(bookingIdParams, "params");
+
+router.post("/init/:bookingId", verifyToken, verifyPlayer, byBookingId, paymentController.init);
+router.get("/receipt/:bookingId", verifyToken, verifyPlayer, byBookingId, paymentController.receipt);
 
 router.post("/success/:tranId", byTranId, fromGateway, paymentController.success);
 router.post("/fail/:tranId", byTranId, paymentController.fail);

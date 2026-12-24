@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma, type DbClient } from "../../db/index.ts";
+import { listedTurf } from "./turf.rules.ts";
 import type { ListTurfsQuery, TurfSort } from "./turf.validation.ts";
 
 const cardSelect = {
@@ -18,8 +19,6 @@ const cardSelect = {
   reviewCount: true,
 } satisfies Prisma.TurfSelect;
 
-const listed = { isActive: true, owner: { status: "ACTIVE" } } satisfies Prisma.TurfWhereInput;
-
 const ownerName = { owner: { select: { name: true } } } satisfies Prisma.TurfInclude;
 
 const sortOrder = {
@@ -36,7 +35,7 @@ type Filters = Omit<ListTurfsQuery, "page" | "limit"> & {
 
 export async function findPublicMany({ search, sport, area, minPrice, maxPrice, lights, sort, skip, take }: Filters) {
   const where: Prisma.TurfWhereInput = {
-    ...listed,
+    ...listedTurf,
     ...(search && {
       OR: [
         { name: { contains: search, mode: "insensitive" } },
@@ -61,7 +60,7 @@ export async function findPublicMany({ search, sport, area, minPrice, maxPrice, 
 }
 
 export function findPublicBySlug(slug: string, db: DbClient = prisma) {
-  return db.turf.findFirst({ where: { slug, ...listed }, include: ownerName });
+  return db.turf.findFirst({ where: { slug, ...listedTurf }, include: ownerName });
 }
 
 export function findById(id: string, db: DbClient = prisma) {
@@ -69,12 +68,12 @@ export function findById(id: string, db: DbClient = prisma) {
 }
 
 export function findActiveById(id: string, db: DbClient = prisma) {
-  return db.turf.findFirst({ where: { id, ...listed } });
+  return db.turf.findFirst({ where: { id, ...listedTurf } });
 }
 
 export function findActiveForSlots(take: number, db: DbClient = prisma) {
   return db.turf.findMany({
-    where: listed,
+    where: listedTurf,
     select: { id: true, slug: true, name: true, area: true, pricePerHour: true, openHour: true, closeHour: true },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take,
@@ -99,4 +98,8 @@ export function update(id: string, data: Prisma.TurfUpdateInput, db: DbClient = 
 
 export function remove(id: string, db: DbClient = prisma) {
   return db.turf.delete({ where: { id } });
+}
+
+export async function lockForUpdate(id: string, db: DbClient) {
+  await db.$queryRaw`SELECT "id" FROM "Turf" WHERE "id" = ${id} FOR UPDATE`;
 }

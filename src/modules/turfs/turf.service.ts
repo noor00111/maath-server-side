@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { DbClient } from "../../db/index.ts";
 import { AppError } from "../../shared/errors/AppError.ts";
 import { isForeignKeyViolation, isUniqueViolation } from "../../shared/errors/dbErrors.ts";
 import { paginationMeta, toSkip } from "../../shared/utils/pagination.ts";
@@ -96,4 +97,12 @@ export async function deleteTurf(owner: PublicUser, id: string) {
     }
     throw err;
   }
+}
+
+export async function setRating(id: string, rating: { ratingAvg: number; reviewCount: number }, db: DbClient) {
+  await turfRepository.update(id, rating, db);
+}
+
+export function lockTurf(id: string, db: DbClient) {
+  return turfRepository.lockForUpdate(id, db);
 }

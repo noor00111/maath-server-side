@@ -11,6 +11,7 @@ const latestPayment = {
 const withTurf = {
   turf: { select: { id: true, slug: true, name: true, area: true, address: true, sports: true, images: true } },
   payments: latestPayment,
+  review: { select: { id: true, rating: true, comment: true } },
 } satisfies Prisma.BookingInclude;
 
 const withTurfAndPlayer = {

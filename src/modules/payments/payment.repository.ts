@@ -23,6 +23,10 @@ export function findByTranId(tranId: string, db: DbClient = prisma) {
   return db.payment.findUnique({ where: { tranId } });
 }
 
+export function findPaidForBooking(bookingId: string, db: DbClient = prisma) {
+  return db.payment.findFirst({ where: { bookingId, status: "VALID" }, orderBy: { paidAt: "desc" } });
+}
+
 type ValidPayment = {
   tranId: string;
   valId: string;

@@ -77,6 +77,7 @@ Node runs the TypeScript files directly, so there is no build step.
 - `POST /api/payments/init/:bookingId` - player only. The booking must be the player's own and still held. Creates a payment row and an SSLCommerz session, and returns the gateway URL
 - `POST /api/payments/success/:tranId`, `/fail/:tranId`, `/cancel/:tranId` - SSLCommerz posts the browser here, then the server redirects to `CLIENT_URL/payment/success|failed|cancelled?booking=...`
 - `POST /api/payments/ipn` - SSLCommerz calls this from its own server as a backup. It needs a public `SERVER_URL`, so it doesn't reach `localhost`
+- `GET /api/payments/receipt/:bookingId` - player only. A PDF receipt (made with `pdfkit`) for the player's own booking, once it has a valid payment. A declined booking still gets one, so the player has proof for the refund
 - `GET /api/payments?status=&refundDue=true` - admin only. `refundDue=true` lists paid payments whose booking was declined, cancelled or expired
 - The redirect is never trusted. The server sends `val_id` to the SSLCommerz validation API and checks the status, the transaction id and the amount before anything is marked paid
 - Marking the payment `VALID` and the booking `PAID` happens in one transaction, and only from `PENDING`, so a second success post or a late IPN changes nothing
@@ -92,6 +93,17 @@ Sandbox test card: `4111 1111 1111 1111`, any future expiry, CVV `111`, OTP `111
 - Revenue counts bookings that are `PAID`, `APPROVED` or `COMPLETED`, on the day of the game
 - Hours played counts approved and completed bookings whose hour is over
 - The numbers come from `groupBy`, `aggregate` and one raw SQL query (revenue per month), so the database does the counting
+
+## Reviews
+
+- `GET /api/reviews/turf/:turfId?page=&limit=` - public. Reviews of a listed turf, newest first, 5 per page
+- `GET /api/reviews/latest?limit=` - public. The newest reviews that have a comment, for the home page
+- Player only: `GET /api/reviews/mine`, `POST /api/reviews` (`bookingId`, `rating`, `comment`), `PATCH /api/reviews/:id`, `DELETE /api/reviews/:id`
+- A player can only review their own booking, and only after the owner marks it `COMPLETED`. Anything else gets `403` or `409`
+- One review per game: `bookingId` is unique, so a second review gets `409 You already reviewed this game`
+- The rating must be a whole number from 1 to 5. Zod checks it, and a `CHECK` constraint in the database checks it again
+- The turf id comes from the booking, never from the request
+- Every create, edit and delete runs in a transaction that locks the turf row (`SELECT ... FOR UPDATE`) and recalculates its `ratingAvg` and `reviewCount`. The lock stops two reviews at the same moment from saving a wrong average, and the stored numbers keep sorting turfs by rating a simple `ORDER BY`
 
 ## Structure
 

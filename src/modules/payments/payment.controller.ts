@@ -3,6 +3,7 @@ import { env } from "../../config/env.ts";
 import type { PublicUser } from "../users/user.service.ts";
 import * as paymentService from "./payment.service.ts";
 import type { PaymentResult } from "./payment.service.ts";
+import { receiptFileName, writeReceipt } from "./receipt.pdf.ts";
 import type { BookingIdParams, GatewayBody, ListPaymentsQuery, TranIdParams } from "./payment.validation.ts";
 
 async function backToClient(res: Response, tranId: string, result: PaymentResult) {
@@ -45,4 +46,12 @@ export async function ipn(req: Request, res: Response) {
 export async function list(req: Request, res: Response) {
   const { payments, meta } = await paymentService.listPayments(req.validated?.query as ListPaymentsQuery);
   res.json({ success: true, data: payments, meta });
+}
+
+export async function receipt(req: Request, res: Response) {
+  const { bookingId } = req.validated?.params as BookingIdParams;
+  const data = await paymentService.getReceipt(req.user as PublicUser, bookingId);
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", `attachment; filename="${receiptFileName(data)}"`);
+  writeReceipt(data, res);
 }
