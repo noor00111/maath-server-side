@@ -33,3 +33,8 @@ if (!parsed.success) {
 
 export const env: Env = parsed.data;
 export const isProduction = env.NODE_ENV === "production";
+
+if (isProduction && (!process.env.CLIENT_URL || !process.env.SERVER_URL)) {
+  console.error("Set CLIENT_URL and SERVER_URL in production, so payments redirect to the live site");
+  process.exit(1);
+}

@@ -12,9 +12,11 @@ const cookieOptions: CookieOptions = {
 };
 
 export function setAuthCookie(res: Response, token: string) {
+  res.set("Cache-Control", "no-store");
   res.cookie(AUTH_COOKIE, token, { ...cookieOptions, maxAge: TOKEN_MAX_AGE_SECONDS * 1000 });
 }
 
 export function clearAuthCookie(res: Response) {
+  res.set("Cache-Control", "no-store");
   res.clearCookie(AUTH_COOKIE, cookieOptions);
 }

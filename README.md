@@ -105,6 +105,23 @@ Sandbox test card: `4111 1111 1111 1111`, any future expiry, CVV `111`, OTP `111
 - The turf id comes from the booking, never from the request
 - Every create, edit and delete runs in a transaction that locks the turf row (`SELECT ... FOR UPDATE`) and recalculates its `ratingAvg` and `reviewCount`. The lock stops two reviews at the same moment from saving a wrong average, and the stored numbers keep sorting turfs by rating a simple `ORDER BY`
 
+## Deploy (Render)
+
+Create a Web Service on Render from this repo with these settings:
+
+- Region: Singapore, next to the Neon database
+- Build command: `npm ci && npm run db:deploy`
+- Start command: `npm start`
+- Health check path: `/api/health`
+- Environment: `NODE_ENV=production` and `SSLC_IS_LIVE=false`, plus the keys below
+
+- The build applies the committed migrations to Neon with `prisma migrate deploy`. It never creates new ones
+- `prisma` is a normal dependency, because the build needs the CLI even when `NODE_ENV=production` skips dev dependencies
+- Set `DATABASE_URL`, `JWT_SECRET`, `CLIENT_URL`, `SERVER_URL`, `FIREBASE_PROJECT_ID`, `SSLC_STORE_ID` and `SSLC_STORE_PASS` in Render. In production the server refuses to start without `CLIENT_URL` and `SERVER_URL`
+- `JWT_SECRET` must be the same value as in the client
+- Private responses and responses that set the login cookie send `Cache-Control: no-store`, so no browser or proxy keeps a copy
+- The free plan sleeps after 15 minutes without requests, so the first request after that can take up to a minute
+
 ## Structure
 
 ```

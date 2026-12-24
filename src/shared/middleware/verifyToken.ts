@@ -4,7 +4,8 @@ import { AUTH_COOKIE } from "../utils/authCookie.ts";
 import { verifyJwt } from "../utils/jwt.ts";
 import * as userService from "../../modules/users/user.service.ts";
 
-export const verifyToken: RequestHandler = async (req, _res, next) => {
+export const verifyToken: RequestHandler = async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
   const token: unknown = req.cookies?.[AUTH_COOKIE];
   const payload = typeof token === "string" ? verifyJwt(token) : null;
   if (!payload) throw new AppError(401, "Please log in");
