@@ -43,6 +43,10 @@ export function listOpenTurfs(take: number) {
   return turfRepository.findActiveForSlots(take);
 }
 
+export function countOwnedBy(ownerId: string) {
+  return turfRepository.countByOwner(ownerId);
+}
+
 export function listMine(owner: PublicUser) {
   return turfRepository.findByOwner(owner.id);
 }

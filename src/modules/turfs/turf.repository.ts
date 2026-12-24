@@ -18,6 +18,8 @@ const cardSelect = {
   reviewCount: true,
 } satisfies Prisma.TurfSelect;
 
+const listed = { isActive: true, owner: { status: "ACTIVE" } } satisfies Prisma.TurfWhereInput;
+
 const ownerName = { owner: { select: { name: true } } } satisfies Prisma.TurfInclude;
 
 const sortOrder = {
@@ -34,7 +36,7 @@ type Filters = Omit<ListTurfsQuery, "page" | "limit"> & {
 
 export async function findPublicMany({ search, sport, area, minPrice, maxPrice, lights, sort, skip, take }: Filters) {
   const where: Prisma.TurfWhereInput = {
-    isActive: true,
+    ...listed,
     ...(search && {
       OR: [
         { name: { contains: search, mode: "insensitive" } },
@@ -59,7 +61,7 @@ export async function findPublicMany({ search, sport, area, minPrice, maxPrice, 
 }
 
 export function findPublicBySlug(slug: string, db: DbClient = prisma) {
-  return db.turf.findFirst({ where: { slug, isActive: true }, include: ownerName });
+  return db.turf.findFirst({ where: { slug, ...listed }, include: ownerName });
 }
 
 export function findById(id: string, db: DbClient = prisma) {
@@ -67,16 +69,20 @@ export function findById(id: string, db: DbClient = prisma) {
 }
 
 export function findActiveById(id: string, db: DbClient = prisma) {
-  return db.turf.findFirst({ where: { id, isActive: true } });
+  return db.turf.findFirst({ where: { id, ...listed } });
 }
 
 export function findActiveForSlots(take: number, db: DbClient = prisma) {
   return db.turf.findMany({
-    where: { isActive: true },
+    where: listed,
     select: { id: true, slug: true, name: true, area: true, pricePerHour: true, openHour: true, closeHour: true },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take,
   });
+}
+
+export function countByOwner(ownerId: string, db: DbClient = prisma) {
+  return db.turf.count({ where: { ownerId } });
 }
 
 export function findByOwner(ownerId: string, db: DbClient = prisma) {

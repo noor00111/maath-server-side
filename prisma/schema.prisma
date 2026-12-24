@@ -33,6 +33,13 @@ enum BookingStatus {
   EXPIRED
 }
 
+enum PaymentStatus {
+  INITIATED
+  VALID
+  FAILED
+  CANCELLED
+}
+
 model User {
   id        String       @id @default(cuid())
   name      String
@@ -47,6 +54,7 @@ model User {
   updatedAt DateTime     @updatedAt
   turfs     Turf[]
   bookings  Booking[]
+  payments  Payment[]
 }
 
 model Turf {
@@ -93,7 +101,27 @@ model Booking {
   holdExpiresAt DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
+  payments      Payment[]
 
   @@index([turfId, bookingDate])
   @@index([playerId])
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  bookingId String
+  booking   Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  playerId  String
+  player    User          @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  tranId    String        @unique
+  valId     String?
+  amount    Int
+  currency  String        @default("BDT")
+  method    String?
+  status    PaymentStatus @default(INITIATED)
+  paidAt    DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([bookingId])
 }

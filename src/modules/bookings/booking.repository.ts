@@ -2,13 +2,21 @@ import type { BookingStatus, Prisma } from "@prisma/client";
 import { prisma, type DbClient } from "../../db/index.ts";
 import { ACTIVE_STATUSES } from "./booking.rules.ts";
 
+const latestPayment = {
+  select: { status: true, method: true, amount: true, paidAt: true },
+  orderBy: { createdAt: "desc" },
+  take: 1,
+} satisfies Prisma.Booking$paymentsArgs;
+
 const withTurf = {
   turf: { select: { id: true, slug: true, name: true, area: true, address: true, sports: true, images: true } },
+  payments: latestPayment,
 } satisfies Prisma.BookingInclude;
 
 const withTurfAndPlayer = {
   turf: { select: { id: true, slug: true, name: true, area: true } },
   player: { select: { name: true, email: true, phone: true } },
+  payments: latestPayment,
 } satisfies Prisma.BookingInclude;
 
 const newestGameFirst = [
@@ -49,7 +57,7 @@ export function findTakenSlots(turfIds: string[], bookingDate: Date, db: DbClien
 }
 
 export function findById(id: string, db: DbClient = prisma) {
-  return db.booking.findUnique({ where: { id }, include: { turf: { select: { ownerId: true } } } });
+  return db.booking.findUnique({ where: { id }, include: { turf: { select: { ownerId: true, name: true } } } });
 }
 
 export function findForPlayer(id: string, db: DbClient = prisma) {
@@ -62,6 +70,22 @@ export function findForOwner(id: string, db: DbClient = prisma) {
 
 export async function moveStatus(id: string, from: BookingStatus, to: BookingStatus, db: DbClient = prisma) {
   const { count } = await db.booking.updateMany({ where: { id, status: from }, data: { status: to } });
+  return count === 1;
+}
+
+export async function markPaid(id: string, db: DbClient = prisma) {
+  const { count } = await db.booking.updateMany({
+    where: { id, status: "PENDING" },
+    data: { status: "PAID", holdExpiresAt: null },
+  });
+  return count === 1;
+}
+
+export async function reclaimExpired(id: string, db: DbClient = prisma) {
+  const { count } = await db.booking.updateMany({
+    where: { id, status: "EXPIRED" },
+    data: { status: "PAID", holdExpiresAt: null },
+  });
   return count === 1;
 }
 

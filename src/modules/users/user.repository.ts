@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, Role, UserStatus } from "@prisma/client";
 import { prisma, type DbClient } from "../../db/index.ts";
 
 const hidePassword = { password: true } as const;
@@ -21,22 +21,33 @@ export function create(data: Prisma.UserCreateInput, db: DbClient = prisma) {
 
 type FindManyArgs = {
   search?: string;
+  role?: Role;
+  status?: UserStatus;
   skip: number;
   take: number;
 };
 
-export async function findMany({ search, skip, take }: FindManyArgs, db: DbClient = prisma) {
-  const where: Prisma.UserWhereInput = search
-    ? {
-        OR: [
-          { name: { contains: search, mode: "insensitive" } },
-          { email: { contains: search, mode: "insensitive" } },
-        ],
-      }
-    : {};
+export async function findMany({ search, role, status, skip, take }: FindManyArgs, db: DbClient = prisma) {
+  const where: Prisma.UserWhereInput = {
+    role,
+    status,
+    ...(search && {
+      OR: [
+        { name: { contains: search, mode: "insensitive" } },
+        { email: { contains: search, mode: "insensitive" } },
+      ],
+    }),
+  };
 
   const [users, total] = await Promise.all([
-    db.user.findMany({ where, omit: hidePassword, orderBy: { createdAt: "desc" }, skip, take }),
+    db.user.findMany({
+      where,
+      omit: hidePassword,
+      include: { _count: { select: { turfs: true, bookings: true } } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip,
+      take,
+    }),
     db.user.count({ where }),
   ]);
 

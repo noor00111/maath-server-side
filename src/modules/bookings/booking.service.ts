@@ -1,3 +1,4 @@
+import type { DbClient } from "../../db/index.ts";
 import { AppError } from "../../shared/errors/AppError.ts";
 import { isUniqueViolation } from "../../shared/errors/dbErrors.ts";
 import { dhakaToday, fromDbDate, minutesFromNow, toDbDate } from "../../shared/utils/dhakaTime.ts";
@@ -83,12 +84,41 @@ export async function createBooking(player: PublicUser, { turfId, date, startHou
   }
 }
 
+export function expireHolds() {
+  return bookingRepository.expireOldHolds();
+}
+
 async function getOwnBooking(player: PublicUser, id: string) {
   await bookingRepository.expireOldHolds();
   const booking = await bookingRepository.findById(id);
   if (!booking) throw new AppError(404, "Booking not found");
   if (booking.playerId !== player.id) throw new AppError(403, "Not your booking");
   return booking;
+}
+
+export async function getMyBooking(player: PublicUser, id: string) {
+  await getOwnBooking(player, id);
+  return bookingRepository.findForPlayer(id);
+}
+
+export async function getPayableBooking(player: PublicUser, id: string) {
+  const booking = await getOwnBooking(player, id);
+  if (booking.status === "EXPIRED") throw new AppError(409, "Your hold ran out. Pick the slot again");
+  if (booking.status !== "PENDING") throw new AppError(409, "This booking is already paid or closed");
+  return booking;
+}
+
+export function markPaid(id: string, tx: DbClient) {
+  return bookingRepository.markPaid(id, tx);
+}
+
+export async function reclaimExpired(id: string) {
+  try {
+    return await bookingRepository.reclaimExpired(id);
+  } catch (err) {
+    if (isUniqueViolation(err)) return false;
+    throw err;
+  }
 }
 
 export async function updateMyBooking(player: PublicUser, id: string, body: UpdateBookingBody) {

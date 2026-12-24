@@ -1,6 +1,7 @@
 import type { Prisma, Role, User, UserStatus } from "@prisma/client";
 import { AppError } from "../../shared/errors/AppError.ts";
 import { paginationMeta, toSkip } from "../../shared/utils/pagination.ts";
+import * as turfService from "../turfs/turf.service.ts";
 import * as userRepository from "./user.repository.ts";
 import type { ListUsersQuery } from "./user.validation.ts";
 
@@ -22,8 +23,8 @@ export function create(data: Prisma.UserCreateInput) {
   return userRepository.create(data);
 }
 
-export async function listUsers({ search, page, limit }: ListUsersQuery) {
-  const { users, total } = await userRepository.findMany({ search, skip: toSkip(page, limit), take: limit });
+export async function listUsers({ page, limit, ...filters }: ListUsersQuery) {
+  const { users, total } = await userRepository.findMany({ ...filters, skip: toSkip(page, limit), take: limit });
   return { users, meta: paginationMeta(page, limit, total) };
 }
 
@@ -35,7 +36,11 @@ async function getOtherUser(admin: PublicUser, id: string) {
 }
 
 export async function changeRole(admin: PublicUser, id: string, role: Role) {
-  await getOtherUser(admin, id);
+  const user = await getOtherUser(admin, id);
+  if (user.role === "OWNER" && role !== "OWNER") {
+    const turfs = await turfService.countOwnedBy(id);
+    if (turfs > 0) throw new AppError(409, "This owner still has turfs. Block the account instead");
+  }
   return userRepository.update(id, { role });
 }
 

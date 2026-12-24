@@ -31,3 +31,19 @@ export function slotStart(date: string, hour: number) {
 export function minutesFromNow(minutes: number, now = new Date()) {
   return new Date(now.getTime() + minutes * 60 * 1000);
 }
+
+export function dhakaHour(now = new Date()) {
+  return new Date(now.getTime() + DHAKA_OFFSET_MS).getUTCHours();
+}
+
+export function addMonths(month: string, months: number) {
+  const day = toDbDate(`${month}-01`);
+  day.setUTCMonth(day.getUTCMonth() + months);
+  return fromDbDate(day).slice(0, 7);
+}
+
+export function daysOfMonth(month: string) {
+  const days: string[] = [];
+  for (let day = `${month}-01`; day.startsWith(month); day = addDays(day, 1)) days.push(day);
+  return days;
+}

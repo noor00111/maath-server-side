@@ -7,6 +7,8 @@ export const DAYS_AHEAD = 14;
 export const EVENING_HOUR = 17;
 
 export const ACTIVE_STATUSES: BookingStatus[] = ["PENDING", "PAID", "APPROVED", "COMPLETED"];
+export const PAID_STATUSES: BookingStatus[] = ["PAID", "APPROVED", "COMPLETED"];
+export const CLOSED_STATUSES: BookingStatus[] = ["DECLINED", "CANCELLED", "EXPIRED"];
 
 type Moves = Partial<Record<BookingStatus, BookingStatus[]>>;
 

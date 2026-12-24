@@ -35,6 +35,12 @@ export async function mine(req: Request, res: Response) {
   res.json({ success: true, data: bookings, meta });
 }
 
+export async function mineOne(req: Request, res: Response) {
+  const { id } = req.validated?.params as BookingIdParams;
+  const booking = await bookingService.getMyBooking(req.user as PublicUser, id);
+  res.json({ success: true, data: booking });
+}
+
 export async function update(req: Request, res: Response) {
   const { id } = req.validated?.params as BookingIdParams;
   const booking = await bookingService.updateMyBooking(req.user as PublicUser, id, req.validated?.body as UpdateBookingBody);

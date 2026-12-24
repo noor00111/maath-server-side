@@ -25,6 +25,7 @@ router.get("/tonight", validate(tonightQuery, "query"), bookingController.tonigh
 
 router.post("/", ...playerOnly, validate(createBookingBody), bookingController.create);
 router.get("/mine", ...playerOnly, validate(myBookingsQuery, "query"), bookingController.mine);
+router.get("/mine/:id", ...playerOnly, byId, bookingController.mineOne);
 router.patch("/:id", ...playerOnly, byId, validate(updateBookingBody), bookingController.update);
 router.delete("/:id", ...playerOnly, byId, bookingController.cancel);
 
