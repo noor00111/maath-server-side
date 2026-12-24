@@ -23,6 +23,16 @@ enum AuthProvider {
   GOOGLE
 }
 
+enum BookingStatus {
+  PENDING
+  PAID
+  APPROVED
+  COMPLETED
+  DECLINED
+  CANCELLED
+  EXPIRED
+}
+
 model User {
   id        String       @id @default(cuid())
   name      String
@@ -36,14 +46,15 @@ model User {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
   turfs     Turf[]
+  bookings  Booking[]
 }
 
 model Turf {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   ownerId      String
-  owner        User     @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  owner        User      @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   name         String
-  slug         String   @unique
+  slug         String    @unique
   description  String?
   area         String
   address      String
@@ -51,16 +62,38 @@ model Turf {
   surface      String?
   size         String?
   pricePerHour Int
-  openHour     Int      @default(6)
-  closeHour    Int      @default(23)
-  hasLights    Boolean  @default(true)
-  isActive     Boolean  @default(true)
+  openHour     Int       @default(6)
+  closeHour    Int       @default(23)
+  hasLights    Boolean   @default(true)
+  isActive     Boolean   @default(true)
   images       String[]
-  ratingAvg    Float    @default(0)
-  reviewCount  Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  ratingAvg    Float     @default(0)
+  reviewCount  Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  bookings     Booking[]
 
   @@index([ownerId])
   @@index([area])
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  turfId        String
+  turf          Turf          @relation(fields: [turfId], references: [id], onDelete: Restrict)
+  playerId      String
+  player        User          @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  bookingDate   DateTime      @db.Date
+  startHour     Int
+  amount        Int
+  teamName      String?
+  players       Int?
+  note          String?
+  status        BookingStatus @default(PENDING)
+  holdExpiresAt DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([turfId, bookingDate])
+  @@index([playerId])
 }

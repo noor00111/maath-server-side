@@ -33,6 +33,16 @@ export async function getBySlug(slug: string) {
   return turf;
 }
 
+export async function getActiveTurfById(id: string) {
+  const turf = await turfRepository.findActiveById(id);
+  if (!turf) throw new AppError(404, "Turf not found");
+  return turf;
+}
+
+export function listOpenTurfs(take: number) {
+  return turfRepository.findActiveForSlots(take);
+}
+
 export function listMine(owner: PublicUser) {
   return turfRepository.findByOwner(owner.id);
 }

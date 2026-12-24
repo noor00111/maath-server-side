@@ -34,6 +34,7 @@ Then open http://localhost:5000/api/health.
 - `npm run db:deploy` - apply pending migrations in production
 - `npm run db:seed` - create the admin account (and the sample owner and turfs). Safe to run again: it never overwrites edits
 - `npm run db:studio` - open Prisma Studio
+- `npm run race-test` - try to double book one hour (see Bookings)
 
 Node runs the TypeScript files directly, so there is no build step.
 
@@ -52,12 +53,27 @@ Node runs the TypeScript files directly, so there is no build step.
 - Editing or deleting checks on the server that the turf belongs to the logged-in owner, so another owner gets `403` even with a valid token
 - Hidden turfs (`isActive: false`) stay in the owner's list but disappear from the public list and page
 
+## Bookings
+
+- `GET /api/bookings/slots?turfId=&date=` - public. Every opening hour of that day as `free`, `taken` or `past`. Dates are Dhaka dates, up to 14 days ahead
+- `GET /api/bookings/tonight` - public. Turfs that still have a free evening hour today
+- Player only: `POST /api/bookings`, `GET /api/bookings/mine`, `PATCH /api/bookings/:id` (team, players, note while unpaid), `DELETE /api/bookings/:id` (cancel while unpaid)
+- Owner only: `GET /api/bookings/owner?status=&turfId=&date=`, `PATCH /api/bookings/:id/status` with `APPROVED`, `DECLINED` or `COMPLETED`
+- Admin only: `GET /api/bookings?status=`
+- A new booking is `PENDING` and holds the hour for 30 minutes. The price is copied from the turf, never taken from the request
+- Status flow: `PENDING` -> `PAID` -> `APPROVED` -> `COMPLETED`. The owner can decline a paid booking, the player can cancel an unpaid one, and an unpaid hold becomes `EXPIRED`
+- Double booking is stopped by a partial unique index on `(turfId, bookingDate, startHour)` for active bookings, so the second request gets `409 Slot already taken`. Cancelled, declined and expired bookings free the hour again
+
+`npm run race-test` sends two bookings for the same hour at the same moment to a running server (set `API_URL` to point somewhere other than `http://localhost:5000/api`). One gets `201`, the other `409`. It registers two throwaway players and cancels the winning booking at the end.
+
 ## Structure
 
 ```
 prisma/
   schema.prisma   database models
   migrations/     SQL migrations
+scripts/
+  race-test.ts    two bookings for one hour at the same moment
 src/
   server.ts       starts the server
   app.ts          express app and middleware

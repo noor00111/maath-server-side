@@ -66,6 +66,19 @@ export function findById(id: string, db: DbClient = prisma) {
   return db.turf.findUnique({ where: { id } });
 }
 
+export function findActiveById(id: string, db: DbClient = prisma) {
+  return db.turf.findFirst({ where: { id, isActive: true } });
+}
+
+export function findActiveForSlots(take: number, db: DbClient = prisma) {
+  return db.turf.findMany({
+    where: { isActive: true },
+    select: { id: true, slug: true, name: true, area: true, pricePerHour: true, openHour: true, closeHour: true },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take,
+  });
+}
+
 export function findByOwner(ownerId: string, db: DbClient = prisma) {
   return db.turf.findMany({ where: { ownerId }, orderBy: { createdAt: "desc" } });
 }
