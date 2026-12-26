@@ -59,29 +59,30 @@ model User {
 }
 
 model Turf {
-  id           String    @id @default(cuid())
-  ownerId      String
-  owner        User      @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  name         String
-  slug         String    @unique
-  description  String?
-  area         String
-  address      String
-  sports       String[]
-  surface      String?
-  size         String?
-  pricePerHour Int
-  openHour     Int       @default(6)
-  closeHour    Int       @default(23)
-  hasLights    Boolean   @default(true)
-  isActive     Boolean   @default(true)
-  images       String[]
-  ratingAvg    Float     @default(0)
-  reviewCount  Int       @default(0)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  bookings     Booking[]
-  reviews      Review[]
+  id            String    @id @default(cuid())
+  ownerId       String
+  owner         User      @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  name          String
+  slug          String    @unique
+  description   String?
+  descriptionBn String?
+  area          String
+  address       String
+  sports        String[]
+  surface       String?
+  size          String?
+  pricePerHour  Int
+  openHour      Int       @default(6)
+  closeHour     Int       @default(23)
+  hasLights     Boolean   @default(true)
+  isActive      Boolean   @default(true)
+  images        String[]
+  ratingAvg     Float     @default(0)
+  reviewCount   Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  bookings      Booking[]
+  reviews       Review[]
 
   @@index([ownerId])
   @@index([area])

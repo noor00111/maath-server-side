@@ -36,6 +36,7 @@ const imageUrl = z
 const turfFields = z.object({
   name: z.string().trim().min(3, "Name needs at least 3 characters").max(60, "Keep the name under 60 characters"),
   description: optionalText(1000),
+  descriptionBn: optionalText(1000),
   area: z.enum(AREAS, { error: "Pick an area from the list" }),
   address: z.string().trim().min(3, "Add a road or block").max(120, "Keep the address under 120 characters"),
   sports: z
