@@ -52,7 +52,7 @@ export function writeReceipt({ booking, payment, player }: Receipt, out: Writabl
   const width = doc.page.width - left - doc.page.margins.right;
 
   doc.fillColor(colors.ink).font("Helvetica-Bold").fontSize(26).text("Maath", left, 56);
-  doc.font("Helvetica").fontSize(11).fillColor(colors.soft).text("Turf and court booking in Dhaka", left, 88);
+  doc.font("Helvetica").fontSize(11).fillColor(colors.soft).text("Turf and court booking in Chittagong", left, 88);
   doc
     .font("Helvetica-Bold")
     .fontSize(14)

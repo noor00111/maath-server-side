@@ -43,8 +43,8 @@ export async function createSession({ tranId, amount, productName, customer }: S
     cus_name: customer.name,
     cus_email: customer.email,
     cus_phone: customer.phone ?? "N/A",
-    cus_add1: "Dhaka",
-    cus_city: "Dhaka",
+    cus_add1: "Chittagong",
+    cus_city: "Chittagong",
     cus_country: "Bangladesh",
   });
 

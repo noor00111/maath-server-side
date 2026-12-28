@@ -1,6 +1,6 @@
 # Maath (মাঠ) - server
 
-The API for **Maath**, a turf and court booking app for Dhaka.
+The API for **Maath**, a turf and court booking app for Chittagong.
 
 ![Node.js](https://img.shields.io/badge/Node.js_24-339933?logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -10,7 +10,7 @@ The API for **Maath**, a turf and court booking app for Dhaka.
 
 **[Live website](https://maath-client-side.vercel.app)** · **[API health](https://maath-server-side.onrender.com/api/health)** · **[Client repo](https://github.com/noor00111/maath-client-side)** · **[Server repo](https://github.com/noor00111/maath-server-side)**
 
-In Dhaka, booking a turf still happens over phone calls and Facebook messages. Players don't know which hours are free, owners lose track of who paid, and two teams sometimes show up for the same hour. Maath shows the real free hours, takes payment online, and makes double booking impossible.
+In Chittagong, booking a turf still happens over phone calls and Facebook messages. Players don't know which hours are free, owners lose track of who paid, and two teams sometimes show up for the same hour. Maath shows the real free hours, takes payment online, and makes double booking impossible.
 
 ## Try it
 
